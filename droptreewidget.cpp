@@ -2,6 +2,10 @@
 #include <QDropEvent>
 #include <QTreeWidgetItem>
 
+/**
+ * @brief 构造函数：初始化拖放树控件为【只接收拖入，不允许自身拖拽】
+ * @param parent 父控件
+ */
 DropTreeWidget::DropTreeWidget(QWidget *parent)
     : QTreeWidget(parent)
 {
@@ -13,14 +17,21 @@ DropTreeWidget::DropTreeWidget(QWidget *parent)
 
 
 
-// 🔥 修复：3列结构（序号、名称、数据）
+/**
+ * @brief 递归复制节点：从左侧模板树 → 中间拖放区（3列结构）
+ * @param src 源节点（来自左侧 treeWidget）
+ * @param parent 父节点（在 dropArea 中的父节点）
+ * @param index 插入位置索引
+ */
+// 递归添加节点：适配 dropArea 2列结构
 void DropTreeWidget::addItemRecursive(QTreeWidgetItem *src, QTreeWidgetItem *parent, int index)
 {
     if (!src) return;
 
     QTreeWidgetItem *item = new QTreeWidgetItem();
-    item->setText(1, src->text(0));  // 名称 → 第1列
-    item->setText(2, "");            // 数据 → 第2列
+       item->setExpanded(true);
+    item->setText(0, src->text(0));  // ✅ 第0列：名称
+    item->setText(1, "");            // ✅ 第1列：数据（默认为空）
     item->setFlags(item->flags() | Qt::ItemIsEditable);
 
     if (parent) {

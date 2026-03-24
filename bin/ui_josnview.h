@@ -118,6 +118,7 @@ public:
         __qtreewidgetitem1->setText(0, QString::fromUtf8("1"));
         dropArea->setHeaderItem(__qtreewidgetitem1);
         dropArea->setObjectName(QString::fromUtf8("dropArea"));
+        dropArea->setEditTriggers(QAbstractItemView::NoEditTriggers);
 
         verticalLayout_6->addWidget(dropArea);
 

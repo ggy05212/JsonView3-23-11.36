@@ -6,7 +6,7 @@
 ** WARNING! All changes made in this file will be lost!
 *****************************************************************************/
 
-#include "../../josnview.h"
+#include "../../../../JsonView3-19-9.56-master/josnview.h"
 #include <QtCore/qbytearray.h>
 #include <QtCore/qmetatype.h>
 #if !defined(Q_MOC_OUTPUT_REVISION)
@@ -21,8 +21,8 @@ QT_BEGIN_MOC_NAMESPACE
 QT_WARNING_PUSH
 QT_WARNING_DISABLE_DEPRECATED
 struct qt_meta_stringdata_josnview_t {
-    QByteArrayData data[16];
-    char stringdata0[241];
+    QByteArrayData data[15];
+    char stringdata0[211];
 };
 #define QT_MOC_LITERAL(idx, ofs, len) \
     Q_STATIC_BYTE_ARRAY_DATA_HEADER_INITIALIZER_WITH_OFFSET(len, \
@@ -40,22 +40,21 @@ QT_MOC_LITERAL(5, 61, 18), // "deleteSelectedItem"
 QT_MOC_LITERAL(6, 80, 20), // "saveTreeEditToStruct"
 QT_MOC_LITERAL(7, 101, 17), // "updateJsonPreview"
 QT_MOC_LITERAL(8, 119, 14), // "saveToJsonFile"
-QT_MOC_LITERAL(9, 134, 23), // "syncDropSelectionToCopy"
-QT_MOC_LITERAL(10, 158, 21), // "onTreeCopyItemChanged"
-QT_MOC_LITERAL(11, 180, 16), // "QTreeWidgetItem*"
-QT_MOC_LITERAL(12, 197, 4), // "item"
-QT_MOC_LITERAL(13, 202, 6), // "column"
-QT_MOC_LITERAL(14, 209, 27), // "onDropAreaCustomContextMenu"
-QT_MOC_LITERAL(15, 237, 3) // "pos"
+QT_MOC_LITERAL(9, 134, 21), // "onDropAreaContextMenu"
+QT_MOC_LITERAL(10, 156, 3), // "pos"
+QT_MOC_LITERAL(11, 160, 21), // "onDropAreaItemChanged"
+QT_MOC_LITERAL(12, 182, 16), // "QTreeWidgetItem*"
+QT_MOC_LITERAL(13, 199, 4), // "item"
+QT_MOC_LITERAL(14, 204, 6) // "column"
 
     },
     "josnview\0printDropAreaTree\0\0"
     "printTreeCopyTree\0syncDropToCopy\0"
     "deleteSelectedItem\0saveTreeEditToStruct\0"
     "updateJsonPreview\0saveToJsonFile\0"
-    "syncDropSelectionToCopy\0onTreeCopyItemChanged\0"
-    "QTreeWidgetItem*\0item\0column\0"
-    "onDropAreaCustomContextMenu\0pos"
+    "onDropAreaContextMenu\0pos\0"
+    "onDropAreaItemChanged\0QTreeWidgetItem*\0"
+    "item\0column"
 };
 #undef QT_MOC_LITERAL
 
@@ -65,7 +64,7 @@ static const uint qt_meta_data_josnview[] = {
        8,       // revision
        0,       // classname
        0,    0, // classinfo
-      10,   14, // methods
+       9,   14, // methods
        0,    0, // properties
        0,    0, // enums/sets
        0,    0, // constructors
@@ -73,16 +72,15 @@ static const uint qt_meta_data_josnview[] = {
        0,       // signalCount
 
  // slots: name, argc, parameters, tag, flags
-       1,    0,   64,    2, 0x0a /* Public */,
-       3,    0,   65,    2, 0x0a /* Public */,
-       4,    0,   66,    2, 0x08 /* Private */,
-       5,    0,   67,    2, 0x08 /* Private */,
-       6,    0,   68,    2, 0x08 /* Private */,
-       7,    0,   69,    2, 0x08 /* Private */,
-       8,    0,   70,    2, 0x08 /* Private */,
-       9,    0,   71,    2, 0x08 /* Private */,
-      10,    2,   72,    2, 0x08 /* Private */,
-      14,    1,   77,    2, 0x08 /* Private */,
+       1,    0,   59,    2, 0x0a /* Public */,
+       3,    0,   60,    2, 0x0a /* Public */,
+       4,    0,   61,    2, 0x08 /* Private */,
+       5,    0,   62,    2, 0x08 /* Private */,
+       6,    0,   63,    2, 0x08 /* Private */,
+       7,    0,   64,    2, 0x08 /* Private */,
+       8,    0,   65,    2, 0x08 /* Private */,
+       9,    1,   66,    2, 0x08 /* Private */,
+      11,    2,   69,    2, 0x08 /* Private */,
 
  // slots: parameters
     QMetaType::Void,
@@ -92,9 +90,8 @@ static const uint qt_meta_data_josnview[] = {
     QMetaType::Void,
     QMetaType::Void,
     QMetaType::Void,
-    QMetaType::Void,
-    QMetaType::Void, 0x80000000 | 11, QMetaType::Int,   12,   13,
-    QMetaType::Void, QMetaType::QPoint,   15,
+    QMetaType::Void, QMetaType::QPoint,   10,
+    QMetaType::Void, 0x80000000 | 12, QMetaType::Int,   13,   14,
 
        0        // eod
 };
@@ -112,9 +109,8 @@ void josnview::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, vo
         case 4: _t->saveTreeEditToStruct(); break;
         case 5: _t->updateJsonPreview(); break;
         case 6: _t->saveToJsonFile(); break;
-        case 7: _t->syncDropSelectionToCopy(); break;
-        case 8: _t->onTreeCopyItemChanged((*reinterpret_cast< QTreeWidgetItem*(*)>(_a[1])),(*reinterpret_cast< int(*)>(_a[2]))); break;
-        case 9: _t->onDropAreaCustomContextMenu((*reinterpret_cast< const QPoint(*)>(_a[1]))); break;
+        case 7: _t->onDropAreaContextMenu((*reinterpret_cast< const QPoint(*)>(_a[1]))); break;
+        case 8: _t->onDropAreaItemChanged((*reinterpret_cast< QTreeWidgetItem*(*)>(_a[1])),(*reinterpret_cast< int(*)>(_a[2]))); break;
         default: ;
         }
     }
@@ -149,13 +145,13 @@ int josnview::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 10)
+        if (_id < 9)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 10;
+        _id -= 9;
     } else if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 10)
+        if (_id < 9)
             *reinterpret_cast<int*>(_a[0]) = -1;
-        _id -= 10;
+        _id -= 9;
     }
     return _id;
 }

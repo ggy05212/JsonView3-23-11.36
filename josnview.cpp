@@ -18,21 +18,34 @@ josnview::josnview(QWidget *parent) :
 {
 
     ui->setupUi(this);
-    initTreeWidget();
-    initDropArea();
-    initTreeCopy();
-    initConnections();
-    initJsonPreview();
+
+    initTreeWidget();      // 初始化左侧模板树
+    initDropArea();        // 初始化中间拖放编辑区
+    initTreeCopy();        // 初始化右侧同步结构树
+    initConnections();     // 初始化所有信号槽连接
+    initJsonPreview();     // 初始化JSON预览框
 }
 
+
+/**
+ * @brief 析构函数：释放UI和JSON结构数据
+ */
 josnview::~josnview()
 {
     delete m_structureData;
     delete ui;
 }
 
+
+/**
+ * @brief 解析带数组下标的名称，如 abc[123]
+ * @param fullName 原始名称
+ * @param outName 输出纯名称
+ * @param outIndex 输出数组下标，无则为-1
+ */
 void josnview::parseNameIndex(const QString &fullName, QString &outName, int &outIndex)
 {
+    // 正则匹配：名称[数字]
     QRegularExpression re(R"((\w+)\[(\d+)\])");
     QRegularExpressionMatch match = re.match(fullName);
     if (match.hasMatch()) {
@@ -44,6 +57,11 @@ void josnview::parseNameIndex(const QString &fullName, QString &outName, int &ou
     }
 }
 
+/**
+ * @brief 递归遍历QTreeWidgetItem，转为自定义JsonTreeNode结构
+ * @param item 树节点
+ * @return 构建好的JsonTreeNode
+ */
 JsonTreeNode* josnview::traverseTreeItem(QTreeWidgetItem* item)
 {
     if (!item) return nullptr;
@@ -58,13 +76,19 @@ JsonTreeNode* josnview::traverseTreeItem(QTreeWidgetItem* item)
     return node;
 }
 
+/**
+ * @brief 获取treeCopy的完整结构数据
+ * @return 根节点
+ */
 JsonTreeNode* josnview::getTreeData()
 {
     return traverseTreeItem(ui->treeCopy->invisibleRootItem());
 }
 
 
-
+/**
+ * @brief 删除拖放区当前选中的节点，并同步结构
+ */
 void josnview::deleteSelectedItem()
 {
     QTreeWidgetItem *item = ui->dropArea->currentItem();
@@ -72,14 +96,21 @@ void josnview::deleteSelectedItem()
     delete item;
     syncDropToCopy();
 }
-
+/**
+ * @brief 键盘事件：按Delete键删除选中节点
+ * @param event 键盘事件
+ */
 void josnview::keyPressEvent(QKeyEvent *event)
 {
     if (event->key() == Qt::Key_Delete) deleteSelectedItem();
 }
 
 
-
+/**
+ * @brief 递归复制树：从dropArea复制到treeCopy
+ * @param src 源节点
+ * @param dst 目标节点
+ */
 void josnview::copyTree(QTreeWidgetItem *src, QTreeWidgetItem *dst)
 {
     for (int i = 0; i < src->childCount(); i++) {
@@ -87,8 +118,8 @@ void josnview::copyTree(QTreeWidgetItem *src, QTreeWidgetItem *dst)
         QTreeWidgetItem *n = new QTreeWidgetItem;
 
         // ✅ 从第1列取名称，第2列取数据（对应dropArea）
-        n->setText(0, c->text(1));
-        n->setText(1, c->text(2));
+        n->setText(0, c->text(0));
+        n->setText(1, c->text(1));
 
         n->setFlags(n->flags() | Qt::ItemIsEditable);
         dst->addChild(n);
@@ -96,7 +127,9 @@ void josnview::copyTree(QTreeWidgetItem *src, QTreeWidgetItem *dst)
     }
 }
 
-
+/**
+ * @brief 将dropArea内容同步到treeCopy，并重建JSON结构
+ */
 void josnview::syncDropToCopy()
 {
     ui->treeCopy->clear();
@@ -107,10 +140,13 @@ void josnview::syncDropToCopy()
         m_structureData = nullptr;
     }
     m_structureData = getTreeData();
-    printDropAreaTree();
-    updateJsonPreview();
+    printDropAreaTree();        //打印调试
+    updateJsonPreview();        //更新预览
 }
 
+/**
+ * @brief 保存treeCopy编辑内容到结构，并更新JSON预览
+ */
 void josnview::saveTreeEditToStruct()
 {
     if (m_structureData) {
@@ -121,6 +157,9 @@ void josnview::saveTreeEditToStruct()
     updateJsonPreview();
 }
 
+/**
+ * @brief 解析byt节点，生成标准JSON对象
+ */
 QJsonObject josnview::parseBytNode(JsonTreeNode* bytRoot)
 {
     QJsonObject obj;
@@ -140,6 +179,9 @@ QJsonObject josnview::parseBytNode(JsonTreeNode* bytRoot)
     return obj;
 }
 
+/**
+ * @brief 解析Message子节点，生成JSON对象
+ */
 QJsonObject josnview::parseMessageNode(JsonTreeNode* msgRoot)
 {
     QJsonObject obj;
@@ -159,6 +201,9 @@ QJsonObject josnview::parseMessageNode(JsonTreeNode* msgRoot)
     return obj;
 }
 
+/**
+ * @brief 解析bit节点，包含子节点Message数组
+ */
 QJsonObject josnview::parseBitNode(JsonTreeNode* bitRoot)
 {
     QJsonObject obj;
@@ -180,6 +225,9 @@ QJsonObject josnview::parseBitNode(JsonTreeNode* bitRoot)
     return obj;
 }
 
+/**
+ * @brief 解析data节点，包含byt和bit子结构
+ */
 QJsonObject josnview::parseDataNode(JsonTreeNode* dataRoot)
 {
     QJsonObject obj;
@@ -212,9 +260,10 @@ QJsonObject josnview::parseDataNode(JsonTreeNode* dataRoot)
     return obj;
 }
 
-
-
-
+/**
+ * @brief 构建最终标准JSON文档（与保存文件一致）
+ * @return 格式化的JSON文档
+ */
 QJsonDocument josnview::buildCorrectJson()
 {
     QJsonObject root;
@@ -241,6 +290,9 @@ QJsonDocument josnview::buildCorrectJson()
     return QJsonDocument(root);
 }
 
+/**
+ * @brief 保存当前结构到JSON文件
+ */
 void josnview::saveToJsonFile()
 {
     if (!m_structureData) return;
@@ -255,7 +307,9 @@ void josnview::saveToJsonFile()
 }
 
 
-
+/**
+ * @brief 更新JSON预览框显示内容
+ */
 void josnview::updateJsonPreview()
 {
     if (!m_structureData) {
@@ -271,6 +325,9 @@ void josnview::updateJsonPreview()
     ui->jsonPreviewEdit->setPlainText(jsonStr);
 }
 
+/**
+ * @brief 初始化左侧模板树：基础信息、data、byt、bit等可拖拽节点
+ */
 void josnview::initTreeWidget()
 {
     ui->treeWidget->setColumnCount(1);
@@ -382,12 +439,14 @@ void josnview::initTreeWidget()
     ui->treeWidget->expandAll();
 }
 
-// 2. 初始化拖放区域
+/**
+ * @brief 初始化中间拖放编辑区：3列（序号、名称、数据）
+ */
 void josnview::initDropArea()
 {
     // ✅ 3列：序号 + 名称 + 数据
-    ui->dropArea->setColumnCount(3);
-    ui->dropArea->setHeaderLabels({ "序号", "名称", "数据" });
+    ui->dropArea->setColumnCount(2);
+    ui->dropArea->setHeaderLabels({ "名称", "数据" });
 
 
 
@@ -409,7 +468,7 @@ void josnview::initDropArea()
 
 }
 
-// 右键菜单（直接调用你现有的删除函数）
+// 右键菜单（直接调用删除函数）
 void josnview::onDropAreaCustomContextMenu(const QPoint &pos)
 {
     QTreeWidgetItem *item = ui->dropArea->itemAt(pos);
@@ -421,7 +480,6 @@ void josnview::onDropAreaCustomContextMenu(const QPoint &pos)
     QMenu menu(this);
     QAction *delAct = menu.addAction("递归删除节点");
 
-    // 🔥 直接调用你自己的删除方法
     connect(delAct, &QAction::triggered, this, &josnview::deleteSelectedItem);
 
     menu.exec(ui->dropArea->viewport()->mapToGlobal(pos));
@@ -444,37 +502,48 @@ void josnview::initTreeCopy()
                                 )");
 }
 
-// 4. 初始化信号槽连接
+/**
+ * @brief 绑定所有信号槽：编辑、拖放、删除、保存等
+ */
 void josnview::initConnections()
 {
+    // 拖放区变化 → 同步右侧树
     connect(ui->dropArea, &QTreeWidget::itemChanged, this, &josnview::syncDropToCopy);
+
+    // 右侧树编辑 → 保存到结构
     connect(ui->treeCopy, &QTreeWidget::itemChanged, this, &josnview::saveTreeEditToStruct);
+
+    // 保存按钮 → 导出JSON
     connect(ui->pushButton, &QPushButton::clicked, this, &josnview::saveToJsonFile);
+
+    // 拖放完成 → 同步 + 刷新序号
     connect(ui->dropArea, &DropTreeWidget::itemDropped, this, &josnview::syncDropToCopy);
-    connect(ui->dropArea, &DropTreeWidget::itemDropped,
-            this, &josnview::updateDropAreaIndex);
+    connect(ui->dropArea, &DropTreeWidget::itemDropped, this, &josnview::updateDropAreaIndex);
+
+    // 选中同步：dropArea ↔ treeCopy
     connect(ui->dropArea, &QTreeWidget::itemSelectionChanged, this, &josnview::syncDropSelectionToCopy);
+
+    // 右侧树编辑 → 同步回拖放区
     connect(ui->treeCopy, &QTreeWidget::itemChanged, this, &josnview::onTreeCopyItemChanged);
-
-
 }
 
 
-// ==============================================
-// treeCopy 编辑后：同步到 dropArea + 保存到结构体
-// ==============================================
+
+/**
+ * @brief 右侧treeCopy编辑后，同步值到中间dropArea
+ */
 void josnview::onTreeCopyItemChanged(QTreeWidgetItem *item, int column)
 {
     if (!item || column != 1) return; // 只处理“值”列
 
     // 1. 同步新值到 dropArea
-    QString targetName = item->text(0);
-    QString newValue = item->text(1);
+    QString targetName = item->text(0);   // 名称
+    QString newValue = item->text(1);     // 新数据
 
     std::function<QTreeWidgetItem*(QTreeWidgetItem*)> findNode;
     findNode = [&](QTreeWidgetItem *root) -> QTreeWidgetItem* {
         if (!root) return nullptr;
-        if (root->text(1) == targetName) {
+        if (root->text(0) == targetName) {  // ✅ 匹配第0列名称
             return root;
         }
         for (int i = 0; i < root->childCount(); ++i) {
@@ -486,14 +555,16 @@ void josnview::onTreeCopyItemChanged(QTreeWidgetItem *item, int column)
 
     QTreeWidgetItem *dropItem = findNode(ui->dropArea->invisibleRootItem());
     if (dropItem) {
-        dropItem->setText(2, newValue);
+        dropItem->setText(1, newValue);   // ✅ 写回第1列数据
     }
 
-    // 2.保存到结构体
+    // 2. 保存到结构体
     saveTreeEditToStruct();
 }
 
-// 5. 初始化JSON预览框
+/**
+ * @brief 初始化JSON预览框：只读、等宽字体
+ */
 void josnview::initJsonPreview()
 {
     ui->jsonPreviewEdit->setReadOnly(true);
@@ -503,7 +574,9 @@ void josnview::initJsonPreview()
 
 
 
-// 递归打印 QTreeWidget 所有节点（通用函数）
+/**
+ * @brief 递归打印树形结构（调试用）
+ */
 void josnview::printTreeItem(QTreeWidgetItem *item, const QString &prefix, bool isLastChild)
 {
     if (!item) return;
@@ -574,6 +647,9 @@ void josnview::updateItemIndexRecursive(QTreeWidgetItem *item, int &row)
     }
 }
 
+/**
+ * @brief 同步选中状态：dropArea选中 → treeCopy自动选中对应项
+ */
 void josnview::syncDropSelectionToCopy()
 {
     ui->treeCopy->clearSelection();
